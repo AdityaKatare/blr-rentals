@@ -13,6 +13,7 @@ import { groupByRegion } from '@/utils/regions';
 import { first, isDepositMonths, parseNear, type Params } from '@/utils/search-params';
 import { ActiveFilterChips } from './active-filter-chips';
 import { AreaGroups } from './area-groups';
+import { ExtensionSection } from './extension-section';
 import { ActiveListingProvider } from './active-listing';
 import { Pagination } from './pagination';
 
@@ -30,6 +31,7 @@ export function Results({ outcome, params, sort, radiusKm, saved, chips }: Resul
     return (
       <div className={`${PAGE_WIDTH} ${GUTTER} py-8 lg:py-10`}>
         <AreaGroups regions={groupByRegion(outcome.localities, outcome.coverage)} params={params} />
+        <ExtensionSection />
       </div>
     );
   }

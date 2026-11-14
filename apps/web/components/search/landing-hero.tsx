@@ -4,6 +4,7 @@ import { buttonClass } from '@/components/ui/button';
 import { placeOptions } from '@/utils/search-options';
 import type { ParsedParams } from '@/utils/search-params';
 import { CenterPicker } from './center-picker';
+import { EXTENSION_SECTION_ID } from './extension-section';
 import { SearchCombobox } from './search-combobox';
 
 interface LandingHeroProps {
@@ -56,6 +57,17 @@ export function LandingHero({ parsed, localities, buildings }: LandingHeroProps)
         <input type="hidden" name="lat" defaultValue="" />
         <input type="hidden" name="lng" defaultValue="" />
       </div>
+
+      <a
+        href={`#${EXTENSION_SECTION_ID}`}
+        className="group hidden w-full max-w-xl items-center gap-3 border-t border-dashed border-hair pt-4 text-[13px] text-muted md:flex"
+      >
+        <span className="label bg-ink px-1.5 py-0.5 text-paper">New</span>
+        <span>
+          Twelve tabs of rental sites open?{' '}
+          <span className="text-ink underline underline-offset-4 group-hover:text-warn">Get the Chrome extension →</span>
+        </span>
+      </a>
     </div>
   );
 }

@@ -1,14 +1,12 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { PageHeadline, PageShell } from '@/components/layout/page';
-import { AUTHOR, SITE_URL } from '@/constants/site';
+import { AUTHOR, RELEASE_URL, REPO_URL, SITE_URL } from '@/constants/site';
 
 const TITLE = 'How I built BLR Flat Hunt: one search over Bangalore’s rental portals';
 const DESCRIPTION =
   'Why BLR Flat Hunt needs no sign-up, how its Chrome extension shows the same flat on the other portal, and how it spots one flat listed twice.';
 const PUBLISHED = '2026-11-02';
-const RELEASE_URL = 'https://github.com/AdityaKatare/blr-rentals/releases/latest';
-const REPO_URL = 'https://github.com/AdityaKatare/blr-rentals';
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

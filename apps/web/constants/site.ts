@@ -9,3 +9,8 @@ export const AUTHOR = {
   linkedin: LINKEDIN_URL,
   sameAs: [GITHUB_URL, LINKEDIN_URL],
 };
+
+export const REPO_URL = 'https://github.com/AdityaKatare/blr-rentals';
+export const RELEASE_URL = `${REPO_URL}/releases/latest`;
+export const EXTENSION_ZIP = 'blr-flat-hunt-extension.zip';
+export const EXTENSION_DOWNLOAD_URL = `${RELEASE_URL}/download/${EXTENSION_ZIP}`;
