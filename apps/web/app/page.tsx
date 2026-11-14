@@ -11,17 +11,16 @@ import { readShortlistIds } from '@/server/shortlist';
 import { loadSocietyNames } from '@/server/societies';
 import { activeFilters } from '@/utils/filters';
 import { centerLabel } from '@/utils/map';
-import { parseParams, type Params } from '@/utils/search-params';
+import { hasViewParams, parseParams, type Params } from '@/utils/search-params';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
   const params = await searchParams;
-  if (Object.keys(params).length === 0) return { alternates: { canonical: '/' } };
+  if (!hasViewParams(params)) return { alternates: { canonical: '/' } };
   const { hasCenter, localityText } = parseParams(params);
   return {
     ...(hasCenter && { title: localityText ? `Flats for rent near ${localityText}` : 'Flats for rent near a map pin' }),
-    alternates: { canonical: '/' },
     robots: { index: false, follow: true },
   };
 }

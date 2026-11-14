@@ -17,7 +17,7 @@ import { readShortlistIds } from '@/server/shortlist';
 import { areaDescription, areaRentSummary } from '@/utils/areas';
 import { formatDistance } from '@/utils/format';
 import { pinsFromHits } from '@/utils/map';
-import { first, withParams, type Params } from '@/utils/search-params';
+import { first, hasViewParams, withParams, type Params } from '@/utils/search-params';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +41,7 @@ export async function generateMetadata({ params, searchParams }: AreaPageProps):
   const outcome = await loadArea(slug, page, sort);
   if (outcome.kind !== 'ok') return { title: 'Area' };
   const { area, total, byBedrooms } = outcome.page;
-  const indexable = Object.keys(query).length === 0 && total >= AREA_MIN_LISTINGS;
+  const indexable = !hasViewParams(query) && total >= AREA_MIN_LISTINGS;
   return {
     title: `Flats & Apartments for Rent in ${area.name}, Bangalore`,
     description: areaDescription(area.name, total, byBedrooms),

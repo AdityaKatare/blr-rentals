@@ -19,6 +19,12 @@ import { LARGEST_BHK_OPTION, MAX_SEARCH_BEDROOMS } from '@/constants/search';
 
 export type Params = Record<string, string | string[] | undefined>;
 
+const TRACKING_PARAMS = new Set(['fbclid', 'gclid', 'gbraid', 'wbraid', 'msclkid', 'igshid', 'ref', 'ref_src', 'si']);
+
+export const isTrackingParam = (key: string): boolean => key.startsWith('utm_') || TRACKING_PARAMS.has(key);
+
+export const hasViewParams = (params: Params): boolean => Object.keys(params).some((key) => !isTrackingParam(key));
+
 export const first = (v: string | string[] | undefined): string | undefined => (Array.isArray(v) ? v[0] : v);
 export const list = (v: string | string[] | undefined): string[] => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
 
