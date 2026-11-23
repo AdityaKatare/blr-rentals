@@ -1,8 +1,8 @@
 import type { SourceSlug } from '@blr/core';
 import type { Sql } from '../client';
-import { inTransaction } from '../sql';
+import { chunks, inTransaction } from '../sql';
 import type { StaleSummary } from '../types';
-import { refreshProperty } from './dedupe';
+import { refreshProperties } from './dedupe';
 import { resolveSourceId } from './sources';
 
 export interface StaleOptions {
@@ -14,6 +14,7 @@ export interface StaleOptions {
 
 export const DEFAULT_STALE_DAYS = 7;
 export const DEFAULT_REMOVE_DAYS = 21;
+export const STALE_WRITE_CHUNK = 1000;
 
 export async function markStale(sql: Sql, opts: StaleOptions): Promise<StaleSummary> {
   const now = (opts.now ?? new Date()).toISOString();
@@ -59,14 +60,15 @@ export async function markStale(sql: Sql, opts: StaleOptions): Promise<StaleSumm
       ...removed.map((r) => ({ id: r.id, old: r.old, next: 'removed' })),
       ...stale.map((r) => ({ id: r.id, old: r.old, next: 'stale' })),
     ];
-    for (const r of rows) {
+    for (const chunk of chunks(rows, STALE_WRITE_CHUNK)) {
       await tx`
         INSERT INTO listing_changes (listing_id, observed_at, field, old_value, new_value)
-        VALUES (${r.id}, ${now}, 'status', ${JSON.stringify(r.old)}::jsonb, ${JSON.stringify(r.next)}::jsonb)`;
+        SELECT r.id, ${now}::timestamptz, 'status', to_jsonb(r.old), to_jsonb(r.next)
+        FROM jsonb_to_recordset(${JSON.stringify(chunk)}::jsonb) AS r(id uuid, old text, next text)`;
     }
 
     const properties = new Set([...removed, ...stale].map((r) => r.property_id).filter((p): p is string => p !== null));
-    for (const p of properties) await refreshProperty(tx, p);
+    for (const chunk of chunks([...properties], STALE_WRITE_CHUNK)) await refreshProperties(tx, chunk);
 
     return { skipped: false as const, markedStale: stale.length, markedRemoved: removed.length };
   });

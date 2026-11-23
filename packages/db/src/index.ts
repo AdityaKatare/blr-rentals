@@ -2,7 +2,7 @@ export { createDb, type DbHandle, type DbOptions, type Sql } from './client';
 export { loadEnv } from './env';
 export { loadSeedLocalities, resolveSeedArea } from './seeds';
 export { geographyPoint, inTransaction, pgArray } from './sql';
-export { dedupeListings, refreshProperty } from './queries/dedupe';
+export { dedupeListings, refreshProperties } from './queries/dedupe';
 export { createListingStore } from './queries/listing-store';
 export { listingBySourceId, listingsByIds, type SourceLookup } from './queries/listings';
 export { areaListings, AREA_PAGE_SIZE, localityCoverage } from './queries/areas';
