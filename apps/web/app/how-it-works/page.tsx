@@ -54,10 +54,6 @@ function H2({ children }: { children: ReactNode }) {
   return <h2 className="mt-12 mb-4 font-display text-[24px] leading-tight sm:text-[28px]">{children}</h2>;
 }
 
-function H3({ children }: { children: ReactNode }) {
-  return <h3 className="mt-8 mb-3 text-[17px] font-semibold">{children}</h3>;
-}
-
 function P({ children }: { children: ReactNode }) {
   return <p className="my-4">{children}</p>;
 }
@@ -96,131 +92,63 @@ export default function HowItWorksPage() {
 
         <div className="max-w-[68ch] py-6 text-[16px] leading-[1.7] text-second">
           <P>
-            Every few weeks someone around me starts looking for a flat in Bangalore, and the routine is always the same.
-            NoBroker in one tab, MagicBricks in another. The same 2BHK shows up on both at two different rents. A listing
-            that looks cheap turns out to want a ten-month deposit. And half the portals want you to sign up before
-            they’ll show you anything useful.
+            Hunting for a flat in Bangalore means NoBroker in one tab, MagicBricks in another, the same 2BHK at two
+            different rents, and sign-up walls everywhere.
           </P>
           <P>
-            After watching enough friends and colleagues go through this, I built <A href="/">BLR Flat Hunt</A>: one search
-            over both portals, with duplicates merged, the nearest metro station on every listing, and listings sorted by
-            what it actually costs to move in.
-          </P>
-          <P>
-            This post covers the two ideas I care most about, and the engineering behind them: keeping it free without a
-            sign-up, and showing you the same flat on the other portal without making you hunt for it.
+            <A href="/">BLR Flat Hunt</A> is one search over both portals. Duplicates are merged, every listing shows the
+            nearest metro, and results sort by what it really costs to move in.
           </P>
 
-          <H2>No sign-up, ever</H2>
-          <P>The rule from day one: you should be able to use the whole thing without creating an account.</P>
-          <P>That turned out to be mostly a design decision, not a technical one:</P>
+          <H2>No sign-up</H2>
           <List>
             <li>
-              <strong className="text-ink">Search, filters and sorting are all in the URL.</strong> Nothing about your
-              search is stored on a server, and you can share a search by copying the link.
+              <strong className="text-ink">Your search lives in the URL.</strong> Copy the link to share it.
             </li>
             <li>
-              <strong className="text-ink">The shortlist lives in your browser.</strong> Tap to save a flat and it goes
-              into a cookie on your device. No email, no password, no “verify your number to continue”.
+              <strong className="text-ink">Your shortlist lives in your browser.</strong> No email, no password, no OTP.
             </li>
             <li>
-              <strong className="text-ink">We never store anyone’s contact details.</strong> Only whether a listing is
-              from an owner or a broker. When you want to call someone, you go to the original listing on the portal and
-              contact them there.
+              <strong className="text-ink">No contact details are stored.</strong> When a flat is worth a call, you contact
+              the owner or broker on the original portal.
             </li>
           </List>
-          <P>
-            That last point is the one I like most. You get all the information first, for free, and you only hand over
-            your number to a portal when you’ve actually decided a flat is worth a call. The information isn’t held back
-            as bait for a sign-up.
-          </P>
 
-          <H2>The extension: compare without switching tabs</H2>
-          <P>
-            Search is useful when you’re starting out, but most people already have a portal open. So I built a small
-            Chrome extension that brings the comparison to you.
-          </P>
-          <P>Open any flat on NoBroker or MagicBricks and a small card appears in the corner of the page:</P>
+          <H2>The Chrome extension</H2>
+          <P>Open any flat on NoBroker or MagicBricks and a small card shows:</P>
           <List>
             <li>
-              <strong className="text-ink">“Also on MagicBricks — ₹27,000, ₹2,000 less”</strong>, linking straight to the
-              same flat on the other portal
+              <strong className="text-ink">the same flat on the other portal</strong>, and whether it’s cheaper there
             </li>
-            <li>
-              the <strong className="text-ink">nearest metro station</strong> and how far it is
-            </li>
-            <li>
-              the <strong className="text-ink">real move-in cost</strong>: rent + deposit + maintenance + brokerage if a
-              broker listed it
-            </li>
-            <li>
-              whether the <strong className="text-ink">rent has dropped</strong> recently
-            </li>
-            <li>
-              a link to the <strong className="text-ink">building’s page</strong>, with every unit we’ve seen there and
-              its rent range
-            </li>
+            <li>the nearest metro station and how far it is</li>
+            <li>the real move-in cost: rent, deposit, maintenance and any brokerage</li>
+            <li>whether the rent has dropped recently</li>
+            <li>every other unit we’ve seen in the same building</li>
           </List>
-          <P>It isn’t on the Chrome Web Store yet, so for now you install it from GitHub:</P>
+          <P>
+            It only sends the portal name and listing ID, needs no special permissions, and doesn’t read anything else on
+            the page.
+          </P>
+          <P>It isn’t on the Chrome Web Store yet. To install it:</P>
           <List ordered>
             <li>
               Download <Code>blr-flat-hunt-extension.zip</Code> from the <A href={RELEASE_URL}>latest release</A> and
               unzip it.
             </li>
             <li>
-              Open <Code>chrome://extensions</Code> and switch on <strong className="text-ink">Developer mode</strong>{' '}
-              (top right).
+              Open <Code>chrome://extensions</Code> and turn on <strong className="text-ink">Developer mode</strong>.
             </li>
             <li>
-              Click <strong className="text-ink">Load unpacked</strong> and pick the unzipped{' '}
-              <Code>blr-flat-hunt-extension</Code> folder.
-            </li>
-            <li>Open any flat on NoBroker or MagicBricks.</li>
-          </List>
-          <P>
-            The card is powered by the duplicate matching described below: the extension sends only the portal name and
-            the listing’s ID, and the site answers with what it knows about that home.
-          </P>
-          <List>
-            <li>
-              <strong className="text-ink">It doesn’t break the page.</strong> The card renders inside a Shadow DOM, so
-              the portal’s CSS can’t mangle it and its CSS can’t leak into the portal.
-            </li>
-            <li>
-              <strong className="text-ink">It keeps up with single-page navigation.</strong> Both portals change listings
-              without full page loads, so the extension watches the browser’s history changes and refreshes the card when
-              you move to another flat.
-            </li>
-            <li>
-              <strong className="text-ink">It asks for almost nothing.</strong> It needs no special Chrome permissions,
-              only access to BLR Flat Hunt’s own lookup endpoint. It doesn’t read your browsing history or anything else
-              on the page.
+              Click <strong className="text-ink">Load unpacked</strong> and pick the unzipped folder.
             </li>
           </List>
 
           <H2>Spotting the same flat twice</H2>
           <P>
-            The core problem: the same flat is often listed on both portals, sometimes by the owner on one and a broker on
-            the other, and at different rents. To show it once, with “also listed at ₹X”, you have to decide when two
-            listings are really the same home. The portals don’t share IDs, the addresses are free text, and plenty of
-            fields are simply missing.
+            The portals don’t share IDs and addresses are free text, so matching works in two steps. First, each listing
+            is only compared with listings within <strong className="text-ink">250 metres</strong> or with a similar
+            apartment-complex name. Then each pair is scored from 0 to 1:
           </P>
-
-          <H3>Finding candidates</H3>
-          <P>
-            Comparing every listing with every other one doesn’t scale. So for each listing, the database (Postgres with
-            PostGIS) only looks at:
-          </P>
-          <List>
-            <li>
-              other listings within <strong className="text-ink">250 metres</strong>, or
-            </li>
-            <li>listings whose apartment-complex name is a close text match (trigram similarity above 0.6).</li>
-          </List>
-          <P>That turns an impossible all-pairs problem into a handful of comparisons per listing.</P>
-
-          <H3>Scoring a pair</H3>
-          <P>Each candidate pair gets a score between 0 and 1 from a weighted set of signals:</P>
           <table className="my-5 w-full border-collapse text-[14px]">
             <thead>
               <tr className="border-b-2 border-ink text-left font-mono text-[11px] uppercase tracking-[0.08em] text-ink">
@@ -237,51 +165,24 @@ export default function HowItWorksPage() {
               ))}
             </tbody>
           </table>
-          <P>Two lessons came out of tuning this:</P>
-          <List ordered>
+          <List>
             <li>
-              <strong className="text-ink">Missing data is the normal case, not the exception.</strong> If one listing
-              doesn’t mention the floor, that’s not evidence either way, so unknown fields score exactly half instead of
-              zero. Without that, half-filled listings could never match anything.
+              <strong className="text-ink">A missing field scores half</strong>, so half-filled listings can still match.
             </li>
             <li>
-              <strong className="text-ink">Identical flats are a trap.</strong> A big apartment complex can have dozens of
-              near-identical 2BHKs at the same rent, the same size and the same location. Early on, those got merged into
-              one “home”. The fix: if the floors are known and <em>different</em>, the score is cut in half. Two flats on
-              different floors are two different homes, however similar everything else looks.
+              <strong className="text-ink">Different floors halve the score</strong>, so look-alike flats in a big complex
+              stay separate.
             </li>
           </List>
           <P>
-            Pairs that score above <strong className="text-ink">0.75</strong> are grouped into one home. The most recently
-            updated listing leads, and the others appear as “also listed on…” with their prices, with a flag when one of
-            them is cheaper. Grouping runs as a batch over the whole index rather than on every page load.
+            Pairs above <strong className="text-ink">0.75</strong> become one home, shown once with “also listed on…” and
+            each portal’s price.
           </P>
 
-          <H2>Lessons</H2>
-          <List>
-            <li>
-              <strong className="text-ink">Design for missing data first.</strong> Real listings are messy. Every feature
-              (dedupe, move-in cost, metro distance) had to cope gracefully with fields that simply aren’t there.
-            </li>
-            <li>
-              <strong className="text-ink">The simplest privacy decision is not collecting the data.</strong> Not storing
-              contact details and not requiring accounts removed a whole category of problems before they existed.
-            </li>
-            <li>
-              <strong className="text-ink">Meet people where they already are.</strong> Most people mid-search already
-              have a portal open. Putting the comparison on that page is more useful than asking them to start over on a
-              new site.
-            </li>
-          </List>
-
           <H2>What’s next</H2>
-          <List>
-            <li>More portals, beyond NoBroker and MagicBricks.</li>
-            <li>Keeping the index fresher, with scheduled daily updates.</li>
-          </List>
           <P>
-            If you’re hunting for a flat in Bangalore, <A href="/">try BLR Flat Hunt</A>. The code is on{' '}
-            <A href={REPO_URL}>GitHub</A>. I’d love to hear what would make it more useful.
+            More portals and a fresher index. Meanwhile, <A href="/">try BLR Flat Hunt</A> or read the code on{' '}
+            <A href={REPO_URL}>GitHub</A>.
           </P>
 
           <p className="mt-10 border-t border-hair pt-4 text-[14px] italic">
